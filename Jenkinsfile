@@ -16,7 +16,7 @@ pipeline {
                 sh '''
                     docker stop my-web-container || true
                     docker rm my-web-container || true
-                    docker run -d --name my-web-container -p 8080:80 simple-web-app:latest
+                    docker run -d --name my-web-container -p 8888:80 simple-web-app:latest
                 '''
             }
         }
