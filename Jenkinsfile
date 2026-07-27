@@ -2,12 +2,22 @@ pipeline {
     agent any
 
     stages {
-        stage('Deploy to Nginx') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Memulai proses deploy file...'
-                // Menyalin file index.html yang baru di-download dari GitHub ke folder web server
-                sh 'cp index.html style.css /var/www/html/'
-                echo 'Deploy selesai dengan sukses!'
+                echo 'Membuat Docker Image terbaru...'
+                sh 'docker build -t simple-web-app:latest .'
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                echo 'Menjalankan Container...'
+                // Hentikan & hapus container lama jika ada, lalu jalankan container baru di port 8080
+                sh '''
+                    docker stop my-web-container || true
+                    docker rm my-web-container || true
+                    docker run -d --name my-web-container -p 8080:80 simple-web-app:latest
+                '''
             }
         }
     }
